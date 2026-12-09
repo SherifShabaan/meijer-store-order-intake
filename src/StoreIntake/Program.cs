@@ -3,7 +3,9 @@ using System.Text.Json;
 using StoreIntake;
 
 var builder = WebApplication.CreateBuilder(args);
-var directory = builder.Configuration["Intake:Data"] ?? Path.Combine(builder.Environment.ContentRootPath, "data");
+var contentData = Path.Combine(builder.Environment.ContentRootPath, "data");
+var directory = builder.Configuration["Intake:Data"]
+    ?? (Directory.Exists(contentData) ? contentData : Path.Combine(AppContext.BaseDirectory, "data"));
 var state = builder.Configuration["Intake:State"] ?? Path.Combine(builder.Environment.ContentRootPath, "state");
 var workers = builder.Configuration.GetValue("Intake:Workers", 1);
 if (workers < 1)

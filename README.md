@@ -6,6 +6,8 @@ The service replays the OMS sample in arrival order, records acceptance or rejec
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Run these commands from the repository root.
 
+In Visual Studio, open `StoreOrderIntake.sln`, set `StoreIntake` as the startup project, and press F5. Use the URL printed in the application log to query the API.
+
 ```sh
 dotnet run --project src/StoreIntake --no-launch-profile -- --urls http://localhost:5080
 ```
