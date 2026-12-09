@@ -5,6 +5,9 @@ using StoreIntake;
 var builder = WebApplication.CreateBuilder(args);
 var directory = builder.Configuration["Intake:Data"] ?? Path.Combine(builder.Environment.ContentRootPath, "data");
 var state = builder.Configuration["Intake:State"] ?? Path.Combine(builder.Environment.ContentRootPath, "state");
+var workers = builder.Configuration.GetValue("Intake:Workers", 1);
+if (workers < 1)
+    throw new InvalidOperationException("Intake:Workers must be positive.");
 var config = JsonSerializer.Deserialize<CapacityConfig>(
     File.ReadAllBytes(Path.Combine(directory, "capacity-config.json")), JsonFormat.Options)
     ?? throw new InvalidDataException("Capacity configuration cannot be null.");
@@ -12,7 +15,7 @@ builder.Services.AddSingleton(new CapacityCalendar(config));
 builder.Services.AddSingleton(_ => new DecisionJournal(Path.Combine(state, "decisions.json")));
 builder.Services.AddSingleton<IntakeService>();
 builder.Services.AddHostedService(services => new FileConsumer(
-    Path.Combine(directory, "order-messages.json"), services.GetRequiredService<IntakeService>(),
+    Path.Combine(directory, "order-messages.json"), workers, services.GetRequiredService<IntakeService>(),
     services.GetRequiredService<ILogger<FileConsumer>>()));
 
 var app = builder.Build();
@@ -28,18 +31,36 @@ app.MapGet("/stores/{storeId}/capacity/{date}", (string storeId, string date, In
 });
 await app.RunAsync();
 
-internal sealed class FileConsumer(string path, IntakeService intake, ILogger<FileConsumer> logger)
+internal sealed class FileConsumer(string path, int workers, IntakeService intake, ILogger<FileConsumer> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await using var file = File.OpenRead(path);
-        await foreach (var message in JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(
-            file, cancellationToken: stoppingToken))
+        var messages = JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(file, cancellationToken: stoppingToken);
+        if (workers == 1)
         {
-            var receipt = intake.Process(message);
-            logger.LogInformation("{Receipt}", JsonSerializer.Serialize(receipt, JsonFormat.Options));
+            await foreach (var message in messages)
+                Process(message);
+        }
+        else
+        {
+            await Parallel.ForEachAsync(messages, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = workers,
+                CancellationToken = stoppingToken
+            }, (message, _) =>
+            {
+                Process(message);
+                return ValueTask.CompletedTask;
+            });
         }
         logger.LogInformation("Input replay complete");
+    }
+
+    private void Process(JsonElement message)
+    {
+        var receipt = intake.Process(message);
+        logger.LogInformation("{Receipt}", JsonSerializer.Serialize(receipt, JsonFormat.Options));
     }
 }
