@@ -1,0 +1,169 @@
+{
+  "stores": [
+    {
+      "storeId": "101",
+      "timeZone": "America/Detroit",
+      "carriers": [
+        "PARCEL",
+        "LASTMILE"
+      ],
+      "baseSchedules": [
+        {
+          "effectiveFrom": "2026-01-05",
+          "days": {
+            "Monday": {
+              "maxOrders": 3,
+              "maxItems": 12
+            },
+            "Tuesday": {
+              "maxOrders": 3,
+              "maxItems": 12
+            },
+            "Wednesday": {
+              "maxOrders": 3,
+              "maxItems": 12
+            },
+            "Thursday": {
+              "maxOrders": 3,
+              "maxItems": 12
+            },
+            "Friday": {
+              "maxOrders": 3,
+              "maxItems": 12
+            },
+            "Saturday": {
+              "maxOrders": 2,
+              "maxItems": 8
+            },
+            "Sunday": {
+              "maxOrders": 0,
+              "maxItems": 0
+            }
+          }
+        }
+      ],
+      "overrides": [
+        {
+          "date": "2026-11-27",
+          "maxOrders": 5,
+          "maxItems": 20,
+          "reason": "Black Friday staffing"
+        }
+      ],
+      "shutOffs": []
+    },
+    {
+      "storeId": "245",
+      "timeZone": "America/Chicago",
+      "carriers": [
+        "PARCEL"
+      ],
+      "baseSchedules": [
+        {
+          "effectiveFrom": "2026-01-05",
+          "days": {
+            "Monday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Tuesday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Wednesday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Thursday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Friday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Saturday": {
+              "maxOrders": 10,
+              "maxItems": 40
+            },
+            "Sunday": {
+              "maxOrders": 0,
+              "maxItems": 0
+            }
+          }
+        },
+        {
+          "effectiveFrom": "2026-11-30",
+          "days": {
+            "Monday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Tuesday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Wednesday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Thursday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Friday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Saturday": {
+              "maxOrders": 4,
+              "maxItems": 10
+            },
+            "Sunday": {
+              "maxOrders": 0,
+              "maxItems": 0
+            }
+          }
+        }
+      ],
+      "overrides": [
+        {
+          "date": "2026-11-24",
+          "maxOrders": 20,
+          "maxItems": 60,
+          "reason": "Promo surge"
+        }
+      ],
+      "shutOffs": [
+        {
+          "date": "2026-11-24",
+          "reason": "Ice storm"
+        }
+      ]
+    }
+  ],
+  "carriers": [
+    {
+      "carrierCode": "PARCEL",
+      "pickupWindow": {
+        "start": "12:00",
+        "end": "15:00"
+      },
+      "fulfillmentBufferMinutes": 60,
+      "stagingBufferMinutes": 30,
+      "blackoutDates": [
+        "2026-11-26"
+      ]
+    },
+    {
+      "carrierCode": "LASTMILE",
+      "pickupWindow": {
+        "start": "16:00",
+        "end": "18:00"
+      },
+      "fulfillmentBufferMinutes": 120,
+      "stagingBufferMinutes": 30,
+      "blackoutDates": []
+    }
+  ]
+}
