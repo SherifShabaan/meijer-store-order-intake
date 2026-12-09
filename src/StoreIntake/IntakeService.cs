@@ -31,13 +31,15 @@ public sealed class IntakeService
             message = null;
         }
 
-        var messageId = ReadMessageId(input);
+        var messageId = ReadString(input, "messageId");
+        messageId = string.IsNullOrWhiteSpace(messageId) ? null : messageId;
+        var sentAt = ReadString(input, "sentAt");
         lock (gate)
         {
             if (messageId is not null && seen.Contains(messageId))
                 return new("duplicate", messageId, null);
 
-            var validation = Validate(message);
+            var validation = Validate(message, sentAt);
             if (validation is not null)
                 return Save(new(message, null, new("invalid", messageId, null, validation)));
 
@@ -123,11 +125,11 @@ public sealed class IntakeService
             reservations[decision.OrderId] = reservation;
     }
 
-    private string? Validate(OrderMessage? message)
+    private string? Validate(OrderMessage? message, string? sentAt)
     {
         if (message is null || string.IsNullOrWhiteSpace(message.MessageId) ||
             string.IsNullOrWhiteSpace(message.OrderId) || message.Version < 1 ||
-            message.Type is not ("OrderCreated" or "OrderUpdated") || message.SentAt == default ||
+            message.Type is not ("OrderCreated" or "OrderUpdated") || !HasExplicitOffset(sentAt) ||
             message.Payload is not { } payload)
             return "Missing or invalid message envelope.";
 
@@ -142,16 +144,18 @@ public sealed class IntakeService
         return errors.Count == 0 ? null : string.Join(" ", errors);
     }
 
-    private static string? ReadMessageId(JsonElement input)
+    private static bool HasExplicitOffset(string? sentAt) =>
+        sentAt is { Length: >= 20 } &&
+        (sentAt.EndsWith('Z') || (sentAt[^6] is '+' or '-' && sentAt[^3] == ':'));
+
+    private static string? ReadString(JsonElement input, string name)
     {
         if (input.ValueKind != JsonValueKind.Object)
             return null;
 
         // Use the same case-insensitive, last-property convention as the JSON deserializer.
         var property = input.EnumerateObject().LastOrDefault(
-            property => property.NameEquals("messageId") ||
-                string.Equals(property.Name, "messageId", StringComparison.OrdinalIgnoreCase));
-        var id = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : null;
-        return string.IsNullOrWhiteSpace(id) ? null : id;
+            property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase));
+        return property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : null;
     }
 }
