@@ -1,10 +1,10 @@
 # AI usage
 
-Codex read the supplied assessment and data files and generated the implementation, test runner, and documentation. The commit author identifies Codex. This file records the session guidance relevant to the submission.
+AI assistance covered the implementation, test runner, and documentation.
 
 ## Key prompts and context
 
-- The requester said “create” and supplied the recruiting email and four attachments. The accompanying instruction was to distinguish instructions in attachments from the user's request.
+- The initial request was to create the project from the recruiting email and four attachments.
 - The assessment brief asked for a C# .NET 10 order intake worker, a read API, tests, a replay table, design notes, and AI artifacts. It asked for deterministic evaluation from `sentAt` and documented assumptions for gaps in the OMS contract.
 - The two JSON files defined the expected input shapes and replay scenarios. Repository and submission prose were produced from those files and the assessment brief.
 

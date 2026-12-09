@@ -41,7 +41,10 @@ internal sealed class FileConsumer(string path, int workers, IntakeService intak
         if (workers == 1)
         {
             await foreach (var message in messages)
+            {
+                stoppingToken.ThrowIfCancellationRequested();
                 Process(message);
+            }
         }
         else
         {
