@@ -30,10 +30,10 @@ To exercise concurrent delivery, add `--Intake:Workers 4 --Intake:State ./state/
 ## Run the tests
 
 ```sh
-dotnet run --project tests/StoreIntake.Checks
+dotnet test StoreOrderIntake.sln
 ```
 
-The self-contained test runner prints each result and exits nonzero on failure. It covers the full fixture and restart, simultaneous duplicates and cross-carrier capacity contention, replacement and reservation moves, cutoff boundaries and DST, multiple rejection reasons, invalid inputs, and exclusive journal ownership.
+In Visual Studio, open **Test > Test Explorer** and select **Run All Tests**. The xUnit suite covers sample replay and restart, simultaneous duplicates and cross-carrier capacity contention, replacement and reservation moves, capacity precedence, carrier availability, cutoff boundaries and DST, multiple rejection reasons, invalid inputs, and exclusive journal ownership.
 
 ## Sample replay
 
