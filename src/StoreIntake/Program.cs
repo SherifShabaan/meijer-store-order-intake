@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.HttpResults;
 using StoreIntake;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,22 +17,31 @@ var config = JsonSerializer.Deserialize<CapacityConfig>(
 builder.Services.AddSingleton(new CapacityCalendar(config));
 builder.Services.AddSingleton(_ => new DecisionJournal(Path.Combine(state, "decisions.json")));
 builder.Services.AddSingleton<IntakeService>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 builder.Services.AddHostedService(services => new FileConsumer(
     Path.Combine(directory, "order-messages.json"), workers, services.GetRequiredService<IntakeService>(),
     services.GetRequiredService<ILogger<FileConsumer>>()));
 
 var app = builder.Build();
-app.MapGet("/stores/{storeId}/capacity/{date}", (string storeId, string date, IntakeService intake) =>
+app.UseSwagger();
+app.UseSwaggerUI();
+app.MapGet("/stores/{storeId}/capacity/{date}",
+    Results<Ok<CapacityView>, BadRequest<ApiError>, NotFound<ApiError>>
+    (string storeId, string date, IntakeService intake) =>
 {
     if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None,
         out var shipDate))
-        return Results.BadRequest(new { error = "Use a date in YYYY-MM-DD format." });
+        return TypedResults.BadRequest(new ApiError("Use a date in YYYY-MM-DD format."));
 
     return intake.ReadCapacity(storeId, shipDate) is { } view
-        ? Results.Ok(view)
-        : Results.NotFound(new { error = "Unknown store." });
-});
+        ? TypedResults.Ok(view)
+        : TypedResults.NotFound(new ApiError("Unknown store."));
+}).WithSummary("Read store capacity for a ship date")
+  .WithDescription("Use a ship date in YYYY-MM-DD format.");
 await app.RunAsync();
+
+internal sealed record ApiError(string Error);
 
 internal sealed class FileConsumer(string path, int workers, IntakeService intake, ILogger<FileConsumer> logger)
     : BackgroundService

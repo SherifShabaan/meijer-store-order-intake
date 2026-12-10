@@ -12,7 +12,9 @@ In Visual Studio, open `StoreOrderIntake.sln`, set `StoreIntake` as the startup 
 dotnet run --project src/StoreIntake --no-launch-profile -- --urls http://localhost:5080
 ```
 
-When the console reports `Input replay complete`, query the API from a second terminal.
+When the console reports `Input replay complete`, open [Swagger UI](http://localhost:5080/swagger) and select **Try it out**. For the sample, use store `101` and date `2026-11-23`. If you launched from Visual Studio, append `/swagger` to the URL shown in the log. The OpenAPI document is available at `/swagger/v1/swagger.json`.
+
+You can also query the API from a second terminal.
 
 ```sh
 curl http://localhost:5080/stores/101/capacity/2026-11-23
